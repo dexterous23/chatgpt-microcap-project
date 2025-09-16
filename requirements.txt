@@ -4,3 +4,4 @@ yfinance
 pyyaml
 openai
 jsonschema
+plotly
