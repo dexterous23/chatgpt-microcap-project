@@ -1,9 +1,6 @@
+streamlit
 pandas
-numpy
 yfinance
 pyyaml
-matplotlib
 openai
-alpaca-trade-api
 jsonschema
-scipy
