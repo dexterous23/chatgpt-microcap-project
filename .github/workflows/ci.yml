@@ -1,0 +1,168 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.8", "3.9", "3.10", "3.11"]
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ matrix.python-version }}
+
+    - name: Cache pip dependencies
+      uses: actions/cache@v3
+      with:
+        path: ~/.cache/pip
+        key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements*.txt') }}
+        restore-keys: |
+          ${{ runner.os }}-pip-
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install -r requirements-dev.txt
+
+    - name: Create data directory
+      run: |
+        mkdir -p data
+
+    - name: Run linting with flake8
+      run: |
+        # Stop the build if there are Python syntax errors or undefined names
+        flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+        # Exit-zero treats all errors as warnings. GitHub editor is 127 chars wide
+        flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics --exclude=.git,__pycache__,venv,env
+
+    - name: Run type checking with mypy
+      run: |
+        mypy --install-types --non-interactive --ignore-missing-imports .
+      continue-on-error: true  # Don't fail build on type errors yet
+
+    - name: Run tests with pytest
+      run: |
+        pytest tests/ -v --cov=. --cov-report=xml --cov-report=term-missing
+      env:
+        # Ensure tests don't try to make real API calls
+        OPENAI_API_KEY: ""
+        ALPACA_API_KEY: ""
+        ALPACA_SECRET: ""
+
+    - name: Upload coverage to Codecov
+      uses: codecov/codecov-action@v3
+      with:
+        file: ./coverage.xml
+        flags: unittests
+        name: codecov-umbrella
+      continue-on-error: true
+
+  security:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: "3.11"
+
+    - name: Install bandit for security linting
+      run: |
+        python -m pip install --upgrade pip
+        pip install bandit[toml]
+
+    - name: Run security checks with bandit
+      run: |
+        bandit -r . -f json -o bandit-report.json
+      continue-on-error: true
+
+    - name: Upload bandit report
+      uses: actions/upload-artifact@v3
+      with:
+        name: bandit-report
+        path: bandit-report.json
+      if: always()
+
+  integration:
+    runs-on: ubuntu-latest
+    needs: test
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: "3.11"
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+
+    - name: Test backtest mode (dry run)
+      run: |
+        python main.py --mode backtest --start 2023-01-01 --end 2023-01-05 --symbols AAPL
+      env:
+        # Use safe test configuration
+        OPENAI_API_KEY: ""
+
+    - name: Test paper mode (dry run)
+      run: |
+        python main.py --mode paper --symbols AAPL MSFT
+      env:
+        OPENAI_API_KEY: ""
+
+    - name: Verify output files created
+      run: |
+        test -f data/trades.csv || echo "trades.csv not created (may be expected if no trades)"
+        test -f data/trading.log || echo "trading.log not created"
+
+  build-docs:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: "3.11"
+
+    - name: Validate README
+      run: |
+        # Check that README exists and has basic content
+        test -f README.md
+        grep -q "ChatGPT Micro-Cap" README.md
+        grep -q "python.*main.py" README.md
+
+    - name: Check configuration examples
+      run: |
+        # Verify config example exists and is valid YAML
+        test -f config.yaml.example
+        python -c "import yaml; yaml.safe_load(open('config.yaml.example'))"
+
+    - name: Validate requirements files
+      run: |
+        # Check requirements files exist and are parseable
+        test -f requirements.txt
+        test -f requirements-dev.txt
+        pip install --dry-run -r requirements.txt
+        pip install --dry-run -r requirements-dev.txt

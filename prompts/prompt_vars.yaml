@@ -1,0 +1,82 @@
+# Prompt variable configuration for best practices
+
+# Risk Management Parameters
+risk_limits:
+  max_position_pct: 0.10  # 10% max position size
+  max_total_exposure_pct: 0.20  # 20% max total portfolio exposure
+  min_price_threshold: 1.00  # Avoid penny stocks below $1
+  min_volume_threshold: 100000  # Minimum daily volume
+
+# Banned Sectors (high risk/speculative)
+banned_sectors:
+  - biotech
+  - mining  
+  - cryptocurrency
+  - cannabis
+  - penny_stocks
+  - shell_companies
+
+# Position Sizing Tiers
+position_sizing:
+  conservative:
+    min_pct: 0.02
+    max_pct: 0.05
+    description: "Low conviction, defensive plays"
+  
+  standard:
+    min_pct: 0.05
+    max_pct: 0.08
+    description: "Normal conviction, balanced risk"
+    
+  aggressive:
+    min_pct: 0.08
+    max_pct: 0.10
+    description: "High conviction, maximum allowed size"
+
+# Stop Loss Guidelines by Category
+stop_loss_guidelines:
+  growth_stocks:
+    min_stop: 0.12
+    max_stop: 0.15
+    description: "Growth companies with higher volatility"
+    
+  value_stocks:
+    min_stop: 0.08
+    max_stop: 0.12
+    description: "Established companies trading at discount"
+    
+  volatile_stocks:
+    min_stop: 0.15
+    max_stop: 0.20
+    description: "High beta stocks with wide price swings"
+
+# Response Format Requirements
+response_format:
+  json_only: true
+  max_reason_length: 100
+  required_fields:
+    - symbol
+    - action
+    - size_pct
+    - stop_loss_pct
+    - reason
+  
+  valid_actions:
+    - buy
+    - sell  
+    - hold
+
+# Market Analysis Framework
+analysis_priorities:
+  1: "Price action and recent performance"
+  2: "Volume patterns and liquidity"
+  3: "Risk assessment and position sizing"
+  4: "Technical support/resistance levels"
+  5: "Sector and market context"
+
+# Quality Filters
+quality_filters:
+  avoid_recent_ipos: true  # Avoid stocks public < 6 months
+  require_positive_revenue: false  # Allow pre-revenue micro-caps
+  min_market_cap: 50000000  # $50M minimum market cap
+  max_market_cap: 2000000000  # $2B maximum (micro-cap range)

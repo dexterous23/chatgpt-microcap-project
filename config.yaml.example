@@ -1,0 +1,69 @@
+# Configuration for ChatGPT Micro-Cap Trading System
+# Copy to config.yaml and customize values
+# NEVER commit real API keys - use environment variables
+
+# OpenAI Configuration
+openai:
+  use_openai: false  # Set to true to enable AI decisions
+  api_key_env: OPENAI_API_KEY  # Environment variable name for API key
+  model: gpt-4  # OpenAI model to use
+  max_tokens: 150  # Maximum tokens per response
+  temperature: 0.7  # Response creativity (0.0-1.0)
+
+# Broker Configuration  
+broker:
+  provider: none  # Options: 'alpaca', 'none' 
+  paper: true  # Use paper trading (safer)
+  simulate: false  # Force simulation mode even with real broker
+  starting_cash: 100000.0  # Starting cash for simulation
+  slippage_pct: 0.002  # Simulated slippage (0.2%)
+  commission_per_trade: 1.0  # Commission per trade ($)
+  
+  # Alpaca Markets Configuration
+  alpaca:
+    api_key_env: ALPACA_API_KEY  # Environment variable for API key
+    secret_env: ALPACA_SECRET  # Environment variable for secret
+    base_url: https://paper-api.alpaca.markets  # Paper trading URL
+
+# Portfolio & Position Management
+funds:
+  starting_cash: 100000.0  # Starting capital
+  max_total_exposure_pct: 0.20  # Max 20% of portfolio in stocks
+  max_position_pct: 0.10  # Max 10% per individual position
+
+# Risk Management
+risk:
+  default_stop_loss_pct: 0.15  # Default 15% stop loss
+  trailing_stop: true  # Enable trailing stops
+  max_daily_loss_pct: 0.10  # Kill switch at 10% daily loss
+
+# Transaction Costs
+trade:
+  slippage_pct: 0.002  # 0.2% slippage per trade
+  commission_per_trade: 1.0  # $1 commission per trade
+
+# Logging Configuration
+logging:
+  level: INFO  # DEBUG, INFO, WARNING, ERROR
+  log_trades: true  # Log all trades to CSV
+  log_llm_calls: true  # Log OpenAI API calls
+  
+# Market Data Settings
+market_data:
+  lookback_days: 5  # Days to look back for price change calculation
+  min_volume: 100000  # Minimum daily volume filter
+  max_price: 1000.0  # Maximum stock price filter
+  min_price: 1.0  # Minimum stock price (avoid penny stocks)
+
+# Performance Tracking
+performance:
+  calculate_metrics: true  # Calculate Sharpe, drawdown, etc.
+  save_equity_curve: true  # Save daily portfolio values
+  benchmark_symbol: SPY  # Benchmark for comparison (optional)
+
+# Safety Settings (for production use)
+safety:
+  require_confirmation: false  # Require manual confirmation for trades
+  max_trades_per_day: 10  # Maximum trades per day
+  max_position_count: 5  # Maximum number of open positions
+  enable_kill_switch: true  # Enable emergency stop mechanisms

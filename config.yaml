@@ -1,0 +1,46 @@
+openai:
+  use_openai: true
+  api_key_env: OPENAI_API_KEY
+  model: gpt-5
+  max_tokens: null
+  temperature: null
+broker:
+  provider: none
+  paper: true
+  simulate: false
+  starting_cash: 100000.0
+  slippage_pct: 0.002
+  commission_per_trade: 1.0
+  alpaca:
+    api_key_env: ALPACA_API_KEY
+    secret_env: ALPACA_SECRET
+    base_url: https://paper-api.alpaca.markets
+funds:
+  starting_cash: 100.0
+  max_total_exposure_pct: 0.8
+  max_position_pct: 0.25
+risk:
+  default_stop_loss_pct: 0.15
+  trailing_stop: true
+  max_daily_loss_pct: 0.1
+trade:
+  slippage_pct: 0.002
+  commission_per_trade: 1.0
+logging:
+  level: INFO
+  log_trades: true
+  log_llm_calls: true
+market_data:
+  lookback_days: 5
+  min_volume: 100000
+  max_price: 1000.0
+  min_price: 1.0
+performance:
+  calculate_metrics: true
+  save_equity_curve: true
+  benchmark_symbol: SPY
+safety:
+  require_confirmation: false
+  max_trades_per_day: 10
+  max_position_count: 5
+  enable_kill_switch: true
